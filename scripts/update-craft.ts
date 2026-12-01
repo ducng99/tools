@@ -163,16 +163,39 @@ async function uploadToBucket(key: string, data: Uint8Array, type: string): Prom
     }
 }
 
+const GITHUB_MAX_ATTEMPTS = 3;
+const GITHUB_RETRY_DELAY_MS = 5000;
+
+async function fetchGitHubWithRetry(endpoint: string): Promise<Response> {
+    const headers: Record<string, string> = { "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+    if (process.env.GITHUB_TOKEN) {
+        headers["Authorization"] = `Bearer ${process.env.GITHUB_TOKEN}`;
+    }
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= GITHUB_MAX_ATTEMPTS; attempt++) {
+        try {
+            const response = await fetch(endpoint, { headers });
+            if (response.ok) {
+                return response;
+            }
+            lastError = new Error(`GitHub API returned ${response.status} for ${endpoint}`);
+        }
+        catch (err) {
+            lastError = err;
+        }
+        if (attempt < GITHUB_MAX_ATTEMPTS) {
+            console.warn(`GitHub API attempt ${attempt}/${GITHUB_MAX_ATTEMPTS} failed, retrying in ${GITHUB_RETRY_DELAY_MS / 1000}s: ${lastError}`);
+            await Bun.sleep(GITHUB_RETRY_DELAY_MS);
+        }
+    }
+    throw lastError;
+}
+
 async function findWebZip(craft: Craft, version?: string): Promise<{ url: string; version: string }> {
     const endpoint = version
         ? `https://api.github.com/repos/storytold/${craft.slug}/releases/tags/v${version}`
         : `https://api.github.com/repos/storytold/${craft.slug}/releases/latest`;
-    const response = await fetch(endpoint, {
-        headers: { "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-    });
-    if (!response.ok) {
-        throw new Error(`GitHub API returned ${response.status} for ${endpoint}`);
-    }
+    const response = await fetchGitHubWithRetry(endpoint);
     const release = (await response.json()) as Release;
     const asset = release.assets.find(entry => craft.asset.test(entry.name));
     if (!asset) {
