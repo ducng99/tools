@@ -27,7 +27,7 @@
     "bootstrap-icons": "^1.13.2",
     "csv-parse": "^7.0.3",
     "onnxruntime-web": "^1.30.0",
-    "sass-embedded": "^1.105.1",
+    "sass-embedded": "^1.108.2",
     "solid-js": "^1.9.17",
     "vite": "^8.3.5",
     "vite-plugin-solid": "^2.11.14",
