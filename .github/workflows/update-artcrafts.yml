@@ -41,5 +41,5 @@ jobs:
             exit 0
           fi
 
-          git commit -m "bump artcraft tools"
+          git commit -m "chore(deps): bump artcraft tools"
           git push
