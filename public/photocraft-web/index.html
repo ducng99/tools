@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <title>PhotoCraft</title>
   
+<script>
+// Large assets are not bundled; they are downloaded from the R2 bucket.
+(() => {
+  const BUCKET_BASE = 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.23.1/';
+  const PATTERN = new RegExp("(?:^|\\/)(app\\/[^/?#]+\\.part-[a-z]+)(?:[?#].*)?$");
+  const originalFetch = window.fetch;
+  window.fetch = function (input, init) {
+    const url = typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
+    const match = PATTERN.exec(url);
+    if (match) {
+      return originalFetch.call(this, BUCKET_BASE + match[1], init);
+    }
+    return originalFetch.call(this, input, init);
+  };
+})();
+</script>
 <script type="module">
 import init, * as bindings from 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.23.1/photocraft-web-boot-f1b57f4718fcff8.js';
 

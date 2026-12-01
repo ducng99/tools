@@ -33,6 +33,7 @@ interface Craft {
     extra?: RegExp[]; // additional runtime assets to vendor as-is
     bucketModules?: RegExp[]; // additional ES modules served from the bucket next to the glue
     bucketAssets?: RegExp[]; // additional large runtime assets, uploaded to the bucket next to the wasm
+    redirectFetch?: RegExp; // page fetches whose URL matches (group 1 = path below the bucket version dir) are redirected to the bucket
     notice?: boolean; // zip has a NOTICE file to preserve
     kind: "trunk" | "filmcraft" | "lightcraft";
     loadingId?: string; // trunk only: element that shows load errors (none in pdfcraft)
@@ -72,9 +73,12 @@ const CRAFTS: Craft[] = [
         asset: /^photocraft-web-\d+\.\d+\.\d+\.zip$/,
         glue: /^photocraft-web-boot-.+\.js$/,
         wasm: /^photocraft-web-boot-.+_bg\.wasm$/,
-        // The boot wasm fetches app/parts.txt and the app chunks itself, so they must be served
-        // as-is next to index.html. The app glue is imported by the boot glue and lives with it.
-        extra: [/^app\/parts\.txt$/, /^app\/.+\.part-/],
+        // The boot wasm fetches app/parts.txt and the app chunks itself with relative URLs. parts.txt
+        // is served as-is next to index.html; the chunks are large, so they live in the bucket and
+        // the page's fetch is redirected there. The app glue is imported by the boot glue and lives with it.
+        extra: [/^app\/parts\.txt$/],
+        bucketAssets: [/^app\/.+\.part-[a-z]+$/],
+        redirectFetch: /(?:^|\/)(app\/[^/?#]+\.part-[a-z]+)(?:[?#].*)?$/,
         bucketModules: [/^app\/.+\.js$/],
         kind: "trunk",
         loadingId: "photocraft_loading",
@@ -271,7 +275,7 @@ import init, { start, command } from "./${glueName}";
 </script>`;
 }
 
-function patchIndexHtml(craft: Craft, html: string, glueName: string, wasmUrl: string, bucketUrls: string[], moduleUrls: Map<string, string>): string {
+function patchIndexHtml(craft: Craft, html: string, glueName: string, wasmUrl: string, bucketUrls: string[], moduleUrls: Map<string, string>, bucketBase: string): string {
     let patched: string;
     if (craft.kind === "filmcraft") {
         patched = html.replace(/<script type="module">[\s\S]*?<\/script>/, () => filmcraftLoader(glueName, wasmUrl, html));
@@ -284,6 +288,26 @@ function patchIndexHtml(craft: Craft, html: string, glueName: string, wasmUrl: s
     }
     if (!patched.includes("WASM_URL")) {
         throw new Error("Could not find the wasm loader script in index.html");
+    }
+    if (craft.redirectFetch) {
+        const redirect = `<script>
+// Large assets are not bundled; they are downloaded from the R2 bucket.
+(() => {
+  const BUCKET_BASE = '${bucketBase}';
+  const PATTERN = new RegExp(${JSON.stringify(craft.redirectFetch.source)});
+  const originalFetch = window.fetch;
+  window.fetch = function (input, init) {
+    const url = typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
+    const match = PATTERN.exec(url);
+    if (match) {
+      return originalFetch.call(this, BUCKET_BASE + match[1], init);
+    }
+    return originalFetch.call(this, input, init);
+  };
+})();
+</script>
+`;
+        patched = patched.replace('<script type="module">', () => `${redirect}<script type="module">`);
     }
     // Modules (and their modulepreload links) are served from the bucket.
     for (const [name, url] of moduleUrls) {
@@ -392,7 +416,7 @@ async function updateCraft(craft: Craft, versionArg: string | undefined, dryRun:
     const assetUrls = bucketAssets.map(([name]) => moduleUrl(craft, version, name));
 
     const moduleUrls = new Map(modules.map(([name]) => [name, moduleUrl(craft, version, name)]));
-    const patchedHtml = patchIndexHtml(craft, new TextDecoder().decode(indexData), glueName, wasmUrl, assetUrls, moduleUrls);
+    const patchedHtml = patchIndexHtml(craft, new TextDecoder().decode(indexData), glueName, wasmUrl, assetUrls, moduleUrls, moduleUrl(craft, version, ""));
 
     // Same-origin scripts (workers) that import the glue must import it from the bucket.
     const localExtras: [string, Uint8Array][] = extras.map(([name, data]) => {
@@ -455,7 +479,7 @@ async function updateCraft(craft: Craft, versionArg: string | undefined, dryRun:
             console.log(`  dry run: not uploading ${assetKey}`);
         }
         else {
-            await uploadToBucket(assetKey, data, "font/otf");
+            await uploadToBucket(assetKey, data, name.endsWith(".otf") ? "font/otf" : "application/octet-stream");
         }
     }
 
