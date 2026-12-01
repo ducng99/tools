@@ -1,3 +1,34 @@
+## [3.5.0] - 2026-12-01
+
+### ⛰️  Features
+
+- *(artcraft)* Added retry github fetch when updating tools
+
+### 🚜 Refactor
+
+- Offload more artcrafts files
+
+### 🎨 Styling
+
+- Cleaned up layout, removed extra padding
+
+### ⚙️ Miscellaneous Tasks
+
+- *(deps)* Bump zxing-wasm from 3.1.4 to 3.1.6
+- *(deps)* Bump @cloudflare/vite-plugin from 1.63.1 to 1.66.0
+- *(deps)* Bump @tanstack/solid-table
+- *(deps)* Bump vite from 8.3.4 to 8.3.5 in the vite group
+- *(deps)* Bump sass-embedded from 1.105.1 to 1.108.2
+- *(deps)* Bump the vite group with 3 updates
+- *(deps)* Bump zxing-wasm from 3.1.6 to 3.1.8
+- *(deps)* Bump artcraft tools
+- *(deps-dev)* Bump @types/bun from 1.4.3 to 1.4.4
+- *(deps-dev)* Bump the eslint group with 2 updates
+- *(deps-dev)* Bump @tanstack/devtools-vite
+- *(deps-dev)* Bump the eslint group across 1 directory with 4 updates
+- *(photocraft)* Moved part files to bucket
+- Remove unused `@tanstack/devtools-vite`
+
 ## [3.4.0] - 2026-10-23
 
 ### 🐛 Bug Fixes
