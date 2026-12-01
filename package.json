@@ -31,7 +31,7 @@
     "solid-js": "^1.9.17",
     "vite": "^8.4.0",
     "vite-plugin-solid": "^2.11.17",
-    "zxing-wasm": "3.1.6"
+    "zxing-wasm": "3.1.8"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
