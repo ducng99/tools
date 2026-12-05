@@ -17,8 +17,7 @@
 # CSP applies to them — the bucket must be in script-src for their module
 # imports, and in connect-src for their .wasm fetches.
 # 'unsafe-inline' covers the inline loaders in public/*-web/index.html;
-# 'wasm-unsafe-eval' covers WebAssembly.compile. The translate tool's
-# user-configurable remote API base is NOT allowlisted on purpose.
+# 'wasm-unsafe-eval' covers WebAssembly.compile.
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
