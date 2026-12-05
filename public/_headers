@@ -10,7 +10,22 @@
 # cross-origin fetches while keeping it for same-origin ones. Applies to the
 # worker scripts too — the OCR/translate workers inherit their policy from
 # the response that served them.
+#
+# Content-Security-Policy: lock the page down to same-origin plus the few
+# origins it actually needs at runtime:
+# - artcraft-tools-wasm.buckets.tomng.dev: the *Craft wasm/modules and
+#   LightCraft's Chinese font (see scripts/update-craft.ts)
+# - cdn.jsdelivr.net: onnxruntime-web wasm for OCR
+# - huggingface.co: transformers.js model downloads (WebGPU translate)
+# script-src allows 'unsafe-inline' because the vendored public/*-web
+# index.html files contain inline module loaders, and 'wasm-unsafe-eval'
+# because every *Craft app and onnxruntime compile WebAssembly. frame-src
+# 'self' covers the same-origin *Craft iframes; frame-ancestors 'self'
+# stops other sites embedding the app. Note: the translate tool's remote
+# backend fetches a user-configured API base, which connect-src blocks
+# unless that origin is added here.
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   Referrer-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' blob: data: https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://artcraft-tools-wasm.buckets.tomng.dev; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
