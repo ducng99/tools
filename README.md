@@ -54,14 +54,7 @@ Recognition runs in a web worker using the [indra-ocr](https://huggingface.co/da
 
 ### Translate
 
-Translate text, or text inside an image, using [TranslateGemma](https://huggingface.co/onnx-community/translategemma-text-4b-it-ONNX). Output is streamed as it is generated. Supports a large list of languages including BCP-47 regional and script variants (e.g. `zh-Hans`, `pt-BR`, `sr-Latn`).
-
-Two backends:
-
-- **Remote**: any OpenAI-compatible chat completions API serving TranslateGemma (default `http://localhost:8000/v1`, e.g. a local llama.cpp or vLLM server). API base, model name and max tokens are configurable and saved in your browser. Your input is sent to the API you configure.
-- **WebGPU**: runs the model entirely in your browser with Transformers.js. Needs a WebGPU capable browser and downloads the model on first use (with progress). Text input only.
-
-Image input (remote backend only) accepts an uploaded file, a pasted image or an image URL. The server must be able to read data URLs for uploads.
+Translate text using [TranslateGemma](https://huggingface.co/onnx-community/translategemma-text-4b-it-ONNX), running entirely in your browser with [Transformers.js](https://huggingface.co/docs/transformers.js) on WebGPU. Nothing is sent to a server. Needs a WebGPU-capable browser; the model downloads on first use (with progress) and is cached afterwards. Supports a large list of languages including BCP-47 regional and script variants (e.g. `zh-Hans`, `pt-BR`, `sr-Latn`).
 
 ### The \*Craft apps
 
