@@ -13,7 +13,9 @@
 #
 # CSP allowlist (beyond 'self'): the R2 bucket (*Craft wasm + LightCraft font),
 # jsDelivr (onnxruntime wasm; zxing-wasm uses its fastly mirror), Hugging Face
-# (transformers.js models).
+# (transformers.js models). The *Craft iframes are same-origin, so the page
+# CSP applies to them — the bucket must be in script-src for their module
+# imports, and in connect-src for their .wasm fetches.
 # 'unsafe-inline' covers the inline loaders in public/*-web/index.html;
 # 'wasm-unsafe-eval' covers WebAssembly.compile. The translate tool's
 # user-configurable remote API base is NOT allowlisted on purpose.
@@ -21,4 +23,4 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   Referrer-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' blob: data: https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://huggingface.co https://*.huggingface.co https://artcraft-tools-wasm.buckets.tomng.dev; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://artcraft-tools-wasm.buckets.tomng.dev; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' blob: data: https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://huggingface.co https://*.huggingface.co https://artcraft-tools-wasm.buckets.tomng.dev; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
