@@ -8,7 +8,7 @@
 <script>
 // Large assets are not bundled; they are downloaded from the R2 bucket.
 (() => {
-  const BUCKET_BASE = 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.23.1/';
+  const BUCKET_BASE = 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.1/';
   const PATTERN = new RegExp("(?:^|\\/)(app\\/[^/?#]+\\.part-[a-z]+)(?:[?#].*)?$");
   const originalFetch = window.fetch;
   window.fetch = function (input, init) {
@@ -22,10 +22,10 @@
 })();
 </script>
 <script type="module">
-import init, * as bindings from 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.23.1/photocraft-web-boot-f1b57f4718fcff8.js';
+import init, * as bindings from 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.1/photocraft-web-boot-f2ad25a09b060db8.js';
 
 // The wasm is not bundled; it is downloaded from the R2 bucket.
-const WASM_URL = 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.23.1/photocraft-web-boot-f1b57f4718fcff8_bg.wasm';
+const WASM_URL = 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.1/photocraft-web-boot-f2ad25a09b060db8_bg.wasm';
 
 try {
   const wasm = await init({ module_or_path: WASM_URL });
@@ -59,10 +59,16 @@ try {
     #photocraft_stopped a { color: #ffffff; }
     #photocraft_stopped_detail { color: #b8b8b8; }
   </style>
-<link rel="modulepreload" href="https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.23.1/photocraft-web-boot-f1b57f4718fcff8.js" crossorigin="anonymous" integrity="sha384-A6dB9ouZEroLrkz4XqpwXA5kx/b007jE+60EbLLeqVXWEC2LxJ+jhGmunTax/seJ"></head>
+  <noscript>
+    <style>#photocraft_loading > p { display: none; }</style>
+  </noscript>
+<link rel="modulepreload" href="https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.1/photocraft-web-boot-f2ad25a09b060db8.js" crossorigin="anonymous" integrity="sha384-USeHsWnSMWK62oa74izZiGR67uDxFMkcYtC1Pa7ZLFN5kLsizKaCQvlUk0snmikN"></head>
 <body>
   <canvas id="photocraft_canvas"></canvas>
   <div id="photocraft_loading">
+    <noscript>
+      <p>PhotoCraft needs JavaScript to run. Allow JavaScript for this site, then <a href="">Reload</a> to start.</p>
+    </noscript>
     <p>Loading PhotoCraft&hellip;</p>
     <p id="photocraft_stalled">This is taking longer than usual. If PhotoCraft doesn't start, its files may have failed to
       download or come from a different version of this page. <a href="">Reload</a> to try again; the browser

@@ -1,2 +1,3 @@
 photocraft-parts 1
-photocraft-web-caa57f60c12c8283.part-aa
+photocraft-web-773476f495db1aa8.part-aa
+photocraft-web-773476f495db1aa8.part-ab
