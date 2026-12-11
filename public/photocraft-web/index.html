@@ -8,7 +8,7 @@
 <script>
 // Large assets are not bundled; they are downloaded from the R2 bucket.
 (() => {
-  const BUCKET_BASE = 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.5/';
+  const BUCKET_BASE = 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.6/';
   const PATTERN = new RegExp("(?:^|\\/)(app\\/[^/?#]+\\.part-[a-z]+)(?:[?#].*)?$");
   const originalFetch = window.fetch;
   window.fetch = function (input, init) {
@@ -22,10 +22,10 @@
 })();
 </script>
 <script type="module">
-import init, * as bindings from 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.5/photocraft-web-boot-cc9dc41ec31c400b.js';
+import init, * as bindings from 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.6/photocraft-web-boot-a84ceaca6ab37a7e.js';
 
 // The wasm is not bundled; it is downloaded from the R2 bucket.
-const WASM_URL = 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.5/photocraft-web-boot-cc9dc41ec31c400b_bg.wasm';
+const WASM_URL = 'https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.6/photocraft-web-boot-a84ceaca6ab37a7e_bg.wasm';
 
 try {
   const wasm = await init({ module_or_path: WASM_URL });
@@ -62,7 +62,7 @@ try {
   <noscript>
     <style>#photocraft_loading > p { display: none; }</style>
   </noscript>
-<link rel="modulepreload" href="https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.5/photocraft-web-boot-cc9dc41ec31c400b.js" crossorigin="anonymous" integrity="sha384-SkW01b1zY3Ntkr9qK/LxlM0drPUJ9PgUlLnGu3d9wwqUBxJjhlhEzpffsellMxlk"></head>
+<link rel="modulepreload" href="https://artcraft-tools-wasm.buckets.tomng.dev/photocraft-web/0.24.6/photocraft-web-boot-a84ceaca6ab37a7e.js" crossorigin="anonymous" integrity="sha384-FXARaT5RvIwyDjE+RuOcRIDu2NNd6FlcEp6g9xfzEF8ttLNDlD5eDN1PnCPC0xh/"></head>
 <body>
   <canvas id="photocraft_canvas"></canvas>
   <div id="photocraft_loading">
