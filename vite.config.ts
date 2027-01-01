@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
+import { cloudflare } from "@cloudflare/vite-plugin";
 import solidPlugin from "vite-plugin-solid";
 
 /**
@@ -30,6 +31,7 @@ function excludeOnnxWasm(): Plugin {
 export default defineConfig({
     plugins: [
         solidPlugin(),
+        cloudflare(),
         excludeOnnxWasm(),
     ],
     css: {
