@@ -22,7 +22,7 @@ export default [
             ecmaVersion: 2020,
             parser: tseslint.parser,
             parserOptions: {
-                project: true,
+                projectService: { EXPERIMENTAL_backend: "tsgo" },
                 parser: tseslint.parser,
             },
         },
