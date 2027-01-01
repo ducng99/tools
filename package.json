@@ -19,7 +19,7 @@
   "dependencies": {
     "@cloudflare/vite-plugin": "^2.2.3",
     "@ducng99/indra-ocr-js": "^0.3.1",
-    "@huggingface/transformers": "^4.3.1",
+    "@huggingface/transformers": "^4.4.0",
     "@solidjs/router": "^1.0.0",
     "@tanstack/match-sorter-utils": "^9.2.6",
     "@tanstack/solid-table": "^9.3.8",
