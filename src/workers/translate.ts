@@ -1,5 +1,6 @@
 import { Wllama } from "@wllama/wllama";
 import wllamaWasmUrl from "@wllama/wllama/esm/wasm/wllama.wasm?url";
+import { TRANSLATE_CHAT_TEMPLATE } from "./translate-chat-template";
 
 const MODEL_REPO = "mradermacher/translategemma-4b-it-GGUF";
 const MODEL_FILE = "translategemma-4b-it.Q4_K_M.gguf";
@@ -41,6 +42,10 @@ function loadModel() {
             await wllama.loadModelFromHF(
                 { repo: MODEL_REPO, file: MODEL_FILE },
                 {
+                    // The model's own template reads the language codes from the
+                    // message content parts, which llama.cpp drops when parsing
+                    // messages; this copy reads them from chat_template_kwargs.
+                    chat_template: TRANSLATE_CHAT_TEMPLATE,
                     progressCallback: ({ loaded, total }) => {
                         postMessage({ type: "progress", progress: { loaded, total } } satisfies TranslateWorkerResponse);
                     },
@@ -60,25 +65,16 @@ async function runTranslation(text: string, sourceLang: string, targetLang: stri
 
     postMessage({ type: "status", message: "Translating on-device…" } satisfies TranslateWorkerResponse);
 
-    // The TranslateGemma chat template expects the language codes alongside
-    // the text; wllama forwards the message fields to llama.cpp as-is.
-    const messages = [
-        {
-            role: "user",
-            content: [
-                {
-                    type: "text",
-                    source_lang_code: sourceLang,
-                    target_lang_code: targetLang,
-                    text,
-                },
-            ],
-        },
-    ];
-
     const response = await wllama.createChatCompletion({
-        messages: messages as unknown as Parameters<Wllama["createChatCompletion"]>[0]["messages"],
+        messages: [
+            {
+                role: "user",
+                content: [{ type: "text", text }],
+            },
+        ],
         max_tokens: MAX_NEW_TOKENS,
+        // The custom chat template reads the language codes from here.
+        chat_template_kwargs: { source_lang_code: sourceLang, target_lang_code: targetLang },
     });
     const content = response.choices[0]?.message?.content;
     if (typeof content !== "string" || content.length === 0) {
