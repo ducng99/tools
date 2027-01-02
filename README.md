@@ -54,7 +54,7 @@ Recognition runs in a web worker using the [indra-ocr](https://huggingface.co/da
 
 ### Translate
 
-Translate text using [TranslateGemma](https://huggingface.co/onnx-community/translategemma-text-4b-it-ONNX), running entirely in your browser with [Transformers.js](https://huggingface.co/docs/transformers.js) on WebGPU. Nothing is sent to a server. Needs a WebGPU-capable browser; the model downloads on first use (with progress) and is cached afterwards. Supports a large list of languages including BCP-47 regional and script variants (e.g. `zh-Hans`, `pt-BR`, `sr-Latn`).
+Translate text using [TranslateGemma](https://huggingface.co/mradermacher/translategemma-4b-it-GGUF) (GGUF, Q4_K_M), running entirely in your browser with [wllama](https://github.com/ngxson/wllama) (llama.cpp WebAssembly) on WebGPU. Nothing is sent to a server. Needs a WebGPU-capable browser; the model downloads on first use (with progress) and is cached afterwards. Supports a large list of languages including BCP-47 regional and script variants (e.g. `zh-Hans`, `pt-BR`, `sr-Latn`).
 
 ### The \*Craft apps
 

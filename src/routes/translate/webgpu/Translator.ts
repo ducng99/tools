@@ -1,8 +1,7 @@
 import TranslateWorker from "../../../workers/translate?worker";
 import type { TranslateWorkerRequest, TranslateWorkerResponse } from "../../../workers/translate";
-import type { ProgressInfo } from "@huggingface/transformers";
 
-type ProgressFn = (info: ProgressInfo) => void;
+type ProgressFn = (progress: { loaded: number; total: number }) => void;
 
 class Translator {
     private static instance: Translator | null = null;
