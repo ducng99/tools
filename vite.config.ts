@@ -8,7 +8,7 @@ import solidPlugin from "vite-plugin-solid";
  * which causes Vite to copy the ~23 MB file into the build output. This is
  * far too large for Cloudflare's 3 MB file-size limit on Pages/Workers.
  *
- * At runtime, transformers.js points `ort.env.wasm.wasmPaths` at a CDN
+ * At runtime, the OCR engine points `ort.env.wasm.wasmPaths` at a CDN
  * (jsDelivr by default), so ORT fetches the WASM from there and never
  * touches the local copy. This plugin simply strips the local copy from
  * the bundle so we can deploy to Cloudflare.
