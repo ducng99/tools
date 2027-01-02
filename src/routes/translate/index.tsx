@@ -8,10 +8,20 @@ import {
 } from "./extension";
 import InputText from "./input_types/InputText";
 import Translator from "./webgpu/Translator";
+import { DEFAULT_MODEL_SPEC, parseModelSpec } from "../../workers/model-spec";
 import { Tooltip } from "bootstrap";
 
 const STORED_CONFIG_KEY = "translate-webapp-config";
-const WEBGPU_MODEL_ID = "mradermacher/translategemma-4b-it-GGUF (Q4_K_M)";
+
+function modelSpecError(spec: string): string | null {
+    try {
+        parseModelSpec(spec);
+        return null;
+    }
+    catch (error: unknown) {
+        return error instanceof Error ? error.message : String(error);
+    }
+}
 
 export interface TranslateInputProps {
     sourceText: () => string;
@@ -35,6 +45,7 @@ export default function ToolComponent() {
 
     const [sourceLang, setSourceLang] = createSignal(DEFAULT_SOURCE_LANG);
     const [targetLang, setTargetLang] = createSignal(DEFAULT_TARGET_LANG);
+    const [modelSpec, setModelSpec] = createSignal(DEFAULT_MODEL_SPEC);
     const [sourceText, setSourceText] = createSignal("");
     const [output, setOutput] = createSignal("");
     const [isTranslating, setIsTranslating] = createSignal(false);
@@ -42,7 +53,7 @@ export default function ToolComponent() {
     const [webgpuLoading, setWebgpuLoading] = createSignal(false);
     const [status, setStatus] = createSignal<TranslationStatus>({ kind: "idle", message: "Ready." });
 
-    const isWebGpuReady = () => Translator.getInstance().isReady();
+    const isWebGpuReady = () => Translator.getInstance().isReady(modelSpec().trim());
 
     createEffect(() => {
         if (copyButtonRef) {
@@ -71,12 +82,15 @@ export default function ToolComponent() {
             return;
         }
         try {
-            const parsed = JSON.parse(raw) as { sourceLang?: unknown; targetLang?: unknown };
+            const parsed = JSON.parse(raw) as { sourceLang?: unknown; targetLang?: unknown; modelSpec?: unknown };
             if (typeof parsed.sourceLang === "string" && LANGUAGE_CODES.has(parsed.sourceLang)) {
                 setSourceLang(parsed.sourceLang);
             }
             if (typeof parsed.targetLang === "string" && LANGUAGE_CODES.has(parsed.targetLang)) {
                 setTargetLang(parsed.targetLang);
+            }
+            if (typeof parsed.modelSpec === "string" && modelSpecError(parsed.modelSpec) === null) {
+                setModelSpec(parsed.modelSpec);
             }
         }
         catch {
@@ -89,11 +103,17 @@ export default function ToolComponent() {
             localStorage.setItem(STORED_CONFIG_KEY, JSON.stringify({
                 sourceLang: sourceLang(),
                 targetLang: targetLang(),
+                modelSpec: modelSpec(),
             }));
         }
         catch {
             // Ignore quota errors; the form still works without persistence.
         }
+    };
+
+    const handleModelSpecChange = (event: ChangeEvent<HTMLInputElement>) => {
+        setModelSpec(event.currentTarget.value);
+        persistConfig();
     };
 
     const handleSourceLangChange = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -113,15 +133,15 @@ export default function ToolComponent() {
         persistConfig();
     };
 
-    const ensureWebGpuPipeline = async () => {
-        if (isWebGpuReady()) {
+    const ensureWebGpuPipeline = async (spec: string) => {
+        if (Translator.getInstance().isReady(spec)) {
             return;
         }
         setWebgpuLoading(true);
         setDownloadProgress(null);
         setStatus({ kind: "info", message: "Loading the on-device model (first run downloads the model)..." });
         try {
-            await Translator.getInstance().init((progress: { loaded: number; total: number }) => {
+            await Translator.getInstance().init(spec, (progress: { loaded: number; total: number }) => {
                 setDownloadProgress(progress);
             });
             setDownloadProgress(null);
@@ -177,17 +197,24 @@ export default function ToolComponent() {
             return;
         }
 
+        const spec = modelSpec().trim();
+        const specError = modelSpecError(spec);
+        if (specError) {
+            setStatus({ kind: "error", message: specError });
+            return;
+        }
+
         persistConfig();
-        void runWebGpuTranslation(text, source, target);
+        void runWebGpuTranslation(spec, text, source, target);
     };
 
-    const runWebGpuTranslation = async (text: string, source: string, target: string) => {
+    const runWebGpuTranslation = async (spec: string, text: string, source: string, target: string) => {
         setOutput("");
         setIsTranslating(true);
         try {
-            await ensureWebGpuPipeline();
+            await ensureWebGpuPipeline(spec);
             setStatus({ kind: "info", message: "Translating on-device..." });
-            const result = await Translator.getInstance().translate(text, source, target);
+            const result = await Translator.getInstance().translate(spec, text, source, target);
             setOutput(result);
             setStatus({
                 kind: "info",
@@ -217,11 +244,28 @@ export default function ToolComponent() {
                     <label class="form-label" for="translate-webgpu-model">Model</label>
                     <input
                         class="form-control"
+                        classList={{ "is-invalid": modelSpecError(modelSpec()) !== null }}
                         id="translate-webgpu-model"
                         type="text"
-                        value={WEBGPU_MODEL_ID}
-                        readOnly
+                        value={modelSpec()}
+                        placeholder={DEFAULT_MODEL_SPEC}
+                        spellcheck={false}
+                        autocomplete="off"
+                        onInput={handleModelSpecChange}
                     />
+                    <Show when={modelSpecError(modelSpec())}>
+                        {error => <div class="invalid-feedback">{error()}</div>}
+                    </Show>
+                    <small class="text-muted d-block mt-1">
+                        Any Hugging Face GGUF repo + quant, written as
+                        {" "}
+                        <code>org/repo:QUANT</code>
+                        {" "}
+                        — the quant is matched against the repo's GGUF files (e.g.
+                        {" "}
+                        <code>{DEFAULT_MODEL_SPEC}</code>
+                        ). Intended for TranslateGemma GGUFs.
+                    </small>
                     <small class="text-muted d-block mt-1">
                         Runs entirely in your browser via
                         {" "}
